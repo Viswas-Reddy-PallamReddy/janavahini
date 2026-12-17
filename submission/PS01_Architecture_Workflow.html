@@ -207,7 +207,7 @@ a { color: var(--river); }
       <div class="fbox"><b>4 · Listen</b>Receive the states of downstream nodes over the mesh; weight each by the share of this road's flow that heads there (from the route map).</div>
       <div class="fbox a"><b>5 · Combine</b>Take the strongest of: own forecast, weighted downstream warnings, and the ICCC command (if the network is up).</div>
       <div class="fbox r"><b>6 · Dead neighbour?</b>"Unknown is not safe": keep its last warning, listen one hop further, report "NODE DOWN – send staff".</div>
-      <div class="fbox g"><b>7 · Signal</b>Set the three-colour light: green, amber or red (NDMA-aligned levels).</div>
+      <div class="fbox g"><b>7 · Signal</b>Set the three-colour light: amber from a forecast of about 2.4 persons/m², red from about 3.4, below the 4 persons/m² danger line.</div>
       <div class="fbox"><b>8 · Pass back</b>Broadcast state to upstream neighbours and, via the gateway, to the server and ICCC.</div>
     </div>
   </section>
@@ -217,7 +217,7 @@ a { color: var(--river); }
     <h2>From the first sign of filling to a safe release</h2>
     <figure class="diagram">
       <svg viewBox="0 0 760 120" role="img" aria-labelledby="w1t">
-        <title id="w1t">Alert states: green normal, amber when a downstream ghat is forecast to cross 4 persons per square metre, red when it is over the limit, then back to green only after an operator check.</title>
+        <title id="w1t">Alert states: green normal, amber when a downstream ghat is forecast to reach about 2.4 persons per square metre, red at about 3.4, and a step back down on its own once the forecast stays below the level for 5 seconds; a hold caused by a silent node is released only by an operator after checking it.</title>
         <defs><marker id="wA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--ink2)"/></marker></defs>
         <rect x="10" y="20" width="170" height="56" rx="10" fill="var(--ok)" fill-opacity="0.9"/>
         <text x="95" y="44" fill="#fff" font-size="14" font-weight="700" text-anchor="middle">GREEN</text>
@@ -233,9 +233,9 @@ a { color: var(--river); }
           <line x1="462" y1="40" x2="566" y2="40" marker-end="url(#wA)"/>
           <path d="M 655 78 L 655 104 L 95 104 L 95 80" marker-end="url(#wA)"/>
         </g>
-        <text x="234" y="33" font-size="10.5" fill="var(--ink2)" text-anchor="middle">forecast &gt; limit</text>
-        <text x="514" y="33" font-size="10.5" fill="var(--ink2)" text-anchor="middle">over 4 p/m²</text>
-        <text x="375" y="98" font-size="10.5" fill="var(--ink2)" text-anchor="middle">density falls; holds released only by an operator after checking</text>
+        <text x="234" y="33" font-size="10.5" fill="var(--ink2)" text-anchor="middle">forecast ≈ 2.4 p/m²</text>
+        <text x="514" y="33" font-size="10.5" fill="var(--ink2)" text-anchor="middle">forecast ≈ 3.4 p/m²</text>
+        <text x="375" y="98" font-size="10.5" fill="var(--ink2)" text-anchor="middle">forecast falls: steps down on its own; dead-node holds: operator releases</text>
       </svg>
       <figcaption>Figure 2. Alert states seen by the police at each post. Roads that don't feed the problem stay green.</figcaption>
     </figure>
@@ -244,10 +244,10 @@ a { color: var(--river); }
         <thead><tr><th style="width: 16%">Step</th><th>Counter node (automatic)</th><th>Police post / volunteers</th><th>ICCC operator</th></tr></thead>
         <tbody>
           <tr><td>1 · Normal</td><td>Counts and forecasts every second; light green</td><td>Let people through</td><td>Watches live density map</td></tr>
-          <tr><td>2 · Early warning</td><td>Ghat forecast to cross 4 p/m² → amber passed back along the route</td><td>Road head: slow the flow. Junction: send new arrivals to the ghat with room</td><td>Sees which roads feed the problem; may add caution</td></tr>
-          <tr><td>3 · Danger</td><td>Ghat over the limit → red passed back</td><td>Hold at the nearest upstream holding area, where people can wait safely</td><td>Coordinates diversions, PA and police reinforcements</td></tr>
+          <tr><td>2 · Early warning</td><td>Ghat forecast to reach ≈ 2.4 p/m² → amber passed back along the route</td><td>Road head: slow the flow. Junction: send new arrivals to the ghat with room</td><td>Sees which roads feed the problem; may add caution</td></tr>
+          <tr><td>3 · Danger</td><td>Ghat forecast to reach ≈ 3.4 p/m² → red passed back</td><td>Hold at the nearest upstream holding area, where people can wait safely</td><td>Coordinates diversions, PA and police reinforcements</td></tr>
           <tr><td>4 · Node failure</td><td>Neighbours keep its warning; "NODE DOWN – send staff"</td><td>Staff check the node</td><td>Clears the report after the check</td></tr>
-          <tr><td>5 · Release</td><td>Density falls; forecast back below limit</td><td>Release in stages</td><td>Confirms release of holds</td></tr>
+          <tr><td>5 · Release</td><td>Forecast stays below the level for 5 s → light steps down on its own</td><td>Release in stages</td><td>Watches the release; clears holds caused by a silent node after a check</td></tr>
         </tbody>
       </table>
     </div>
@@ -274,7 +274,7 @@ a { color: var(--river); }
     <ul>
       <li><strong>Data:</strong> only counts and densities per patch, node health and alert logs. Cameras count on the device: no images leave it, no video is stored, no faces, phones or personal data.</li>
       <li><strong>Sensor requirement (simulation, E12):</strong> a density reading at least every 2 minutes with at most 20% error per reading. The design stayed safe with half the readings lost, with a 20% camera undercount, and when any single camera or board failed.</li>
-      <li><strong>Security:</strong> authenticated node messages so a spoofed radio cannot raise or clear alerts; TLS on all API traffic; API keys and role-based access for ICCC operators; an audit log of every command; holds released only by an operator; hosting in the RMC or state data centre following CERT-In guidelines.</li>
+      <li><strong>Security (planned for the pilot; the prototype does not yet authenticate radio messages or API calls):</strong> authenticated node messages so a spoofed radio cannot raise or clear alerts; TLS on all API traffic; API keys and role-based access for ICCC operators; an audit log of every command; hosting in the RMC or state data centre following CERT-In guidelines.</li>
     </ul>
   </section>
 

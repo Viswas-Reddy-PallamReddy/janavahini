@@ -133,7 +133,7 @@ a { color: var(--river); }
       <div class="fig" role="listitem"><span class="n">0 s</span><span class="t">above the safe limit in a simulated ghat surge, vs about 14 min with today's thresholds</span></div>
       <div class="fig" role="listitem"><span class="n">5 of 5</span><span class="t">surge runs kept safe with no network at all (today's practice: 0 of 5)</span></div>
       <div class="fig" role="listitem"><span class="n">~3 min</span><span class="t">earlier warning to the road police (172 s); thresholds never warned the road</span></div>
-      <div class="fig" role="listitem"><span class="n">100 of 100</span><span class="t">site-wide surge scenarios safe with realistic, imperfect sensors; a cut-off command centre managed 6 of 20</span></div>
+      <div class="fig" role="listitem"><span class="n">100 of 100</span><span class="t">site-wide surge scenarios safe with realistic, imperfect sensors; counters alone managed 5 of 20</span></div>
     </div>
     <p class="small">All results are from simulation (JuPedSim crowd simulator and a whole-site flow model with modelled sensor errors); see §6. Each section below names the evaluation criterion it answers.</p>
   </section>
@@ -163,14 +163,14 @@ a { color: var(--river); }
     <div class="steps">
       <div class="step"><span class="k">1</span><h3>Measure every patch</h3><p>Each road is split into patches of about 25 m. At gates and exits, where barricades already form lanes, a <strong>line counter</strong> counts people in and out. On wide roads, a <strong>density reading</strong> comes from an existing CCTV camera or an edge camera wired to the node. A small Kalman filter on the node fuses the two, so counting errors cannot pile up (in − out alone drifts). Only counts leave the device: no faces, no stored video, no IDs.</p></div>
       <div class="step"><span class="k">2</span><h3>Look a minute ahead</h3><p>Each counter tracks how fast its patch is filling: <strong>forecast = density now + rate of rise × 60 s</strong>. The rate term is used only once a patch is busy (≥ 1.5 persons/m²), so a normal day raises no false alarms.</p></div>
-      <div class="step"><span class="k">3</span><h3>Warn backwards along the route</h3><p>A one-time route map records which road feeds which junction and ghat, and in what share. A ghat forecast to cross the limit, or already over it, sends its warning upstream counter to counter, weighted by the share of each road's flow heading into trouble. <strong>Roads that don't feed the problem stay green.</strong></p></div>
+      <div class="step"><span class="k">3</span><h3>Warn backwards along the route</h3><p>A one-time route map records which road feeds which junction and ghat, and in what share. A ghat forecast to reach about 2.4 persons/m² turns amber, and about 3.4 red, well before the 4 persons/m² danger line; it sends its warning upstream counter to counter, weighted by the share of each road's flow heading into trouble. <strong>Roads that don't feed the problem stay green.</strong></p></div>
       <div class="step"><span class="k">4</span><h3>Act where there is buffer space</h3><p>Police see a three-colour light. Holds happen far upstream where people can wait safely, not at the crowded gate. At junctions, pilgrims are <strong>sent to a neighbouring ghat with room</strong>, which is the advice officials gave on 14 July 2015, but minutes earlier [2].</p></div>
     </div>
     <div class="chips" aria-label="What the police see">
       <span class="chip"><span class="dot" style="background: var(--ok)"></span><b>Green</b>&nbsp;let people through</span>
       <span class="chip"><span class="dot" style="background: var(--watch)"></span><b>Amber</b>&nbsp;slow the flow, or divert at the junction</span>
       <span class="chip"><span class="dot" style="background: var(--crit)"></span><b>Red</b>&nbsp;hold here</span>
-      <span class="small" style="align-self: center">Levels follow the NDMA crowd guide [5].</span>
+      <span class="small" style="align-self: center">Danger line from the NDMA crowd guide [5]. Lights step back down on their own once the forecast stays below the level.</span>
     </div>
 
     <figure class="diagram">
@@ -341,7 +341,7 @@ a { color: var(--river); }
       <li><strong>Data collected:</strong> only counts and densities per patch, node health and alert logs. Cameras count on the device: no images leave it, no video is stored, and no faces, phones or personal data are collected.</li>
       <li><strong>Data needed from RMC:</strong> model-compartment layout, pedestrian routes, ghat capacities and the CCTV count feed.</li>
       <li><strong>Built in:</strong> dead-node detection with one staff alert per outage; holds released only by an operator after checking a silent node.</li>
-      <li><strong>Security for the pilot:</strong> authenticated node messages so a spoofed radio cannot raise or clear alerts; TLS on all API traffic; API keys and role-based access for ICCC operators; an audit log of every command; hosting in the RMC or state data centre following CERT-In guidelines.</li>
+      <li><strong>Security (planned for the pilot; the prototype does not yet authenticate radio messages or API calls):</strong> authenticated node messages so a spoofed radio cannot raise or clear alerts; TLS on all API traffic; API keys and role-based access for ICCC operators; an audit log of every command; hosting in the RMC or state data centre following CERT-In guidelines.</li>
     </ul>
   </section>
 
@@ -388,7 +388,7 @@ a { color: var(--river); }
           <tr><td>ESP32 firmware (counter node, gateway, band tag)</td><td>Complete; compiles; uses 22% of RAM. Runs the route alerts and dead-board handling. Tested as 244 virtual boards; <strong>not yet flashed and field-tested</strong>.</td></tr>
           <tr><td>Command-centre backend</td><td>FastAPI service with a documented REST API (OpenAPI at <span class="mono">/docs</span>) and a live WebSocket feed; end-to-end tests pass.</td></tr>
           <tr><td>Dashboard</td><td>Live map of every zone coloured by density and alert, alert log with times, inflow command, dead-node reports.</td></tr>
-          <tr><td>Demo (24 Nov)</td><td>A simulated surge drives real boards. We switch off the server and the road node still turns amber over the mesh; we unplug a node and the road keeps holding, while the dashboard shows "NODE DOWN – send staff".</td></tr>
+          <tr><td>Demo (final pitch)</td><td>A simulated surge drives real boards. We switch off the server and the road node still turns amber over the mesh; we unplug a node and the road keeps holding, while the dashboard shows "NODE DOWN – send staff".</td></tr>
         </tbody>
       </table>
     </div>
@@ -404,7 +404,7 @@ a { color: var(--river); }
     <ul>
       <li><strong>Scales without retraining.</strong> Adding a ghat means adding nodes and edges to the route map. Tested on a route graph of 68 compartments, 20 junctions and 10 Nagaras (244 virtual boards, 30% radio loss); radio load is 0.7% with 10 boards in range.</li>
       <li><strong>No central bottleneck.</strong> Decisions are local, so cost grows linearly with the number of nodes.</li>
-      <li><strong>Sustainable.</strong> Hardware is low-cost (₹8,800–13,500 for a four-lane gate node), off-the-shelf and repairable locally; software is open-source with no licence fees.</li>
+      <li><strong>Sustainable.</strong> Hardware is low-cost (₹9,000–13,800 for a four-lane gate node), off-the-shelf and repairable locally; software is open-source with no licence fees.</li>
       <li><strong>Reused after Pushkaralu.</strong> The same nodes serve Maha Shivaratri, Dasara, temple queues, bus stands and railway stations, and the approach transfers to other mass gatherings such as Krishna Pushkaralu.</li>
     </ul>
     <div class="tw">
@@ -430,8 +430,8 @@ a { color: var(--river); }
       <table>
         <thead><tr><th style="width: 22%">When</th><th>What</th><th style="width: 32%">Measured</th></tr></thead>
         <tbody>
-          <tr><td>Nov 2026 – Jan 2027</td><td>Map routes for the Kotilingala model compartment; install counters and nodes; connect CCTV counts and the ICCC</td><td>Counting accuracy vs manual counts</td></tr>
-          <tr><td>Feb – Mar 2027</td><td><strong>Live pilot at Maha Shivaratri</strong></td><td>Warning lead time, false alerts per day, radio delivery rate, node uptime</td></tr>
+          <tr><td>Dec 2026 – Feb 2027</td><td>Flash and bench-test boards; map routes for the Kotilingala model compartment; install counters and nodes; connect CCTV counts and the ICCC</td><td>Counting accuracy vs manual counts</td></tr>
+          <tr><td>Mar 2027</td><td><strong>Live pilot at Maha Shivaratri</strong> (6 March)</td><td>Warning lead time, false alerts per day, radio delivery rate, node uptime</td></tr>
           <tr><td>Mar – Jun 2027</td><td>Scale to 68 compartments, 20 junctions, 10 Nagaras; police drills</td><td>Drill response times</td></tr>
           <tr><td>Jun – Jul 2027</td><td>12-day operation from the ICCC</td><td>Live KPIs, incident log</td></tr>
         </tbody>
@@ -451,14 +451,14 @@ a { color: var(--river); }
             <tr><td>I2C multiplexer and lane wiring (our estimate)</td><td class="num">300 – 600</td></tr>
             <tr><td>Three-colour IP65 signal tower with buzzer [13]</td><td class="num">630 – 3,135</td></tr>
             <tr><td>IP65 enclosure [14], pole clamp, sun hood</td><td class="num">410 – 800</td></tr>
-            <tr><td>Power: 12 V 7 Ah battery (about 15 h backup), adapter, wiring</td><td class="num">1,300 – 2,000</td></tr>
-            <tr class="total"><td>Per gate node</td><td class="num">≈ 8,800 – 13,500</td></tr>
+            <tr><td>Power: 12 V 7 Ah battery (about 15 h backup), 12→24 V step-up for the light, adapter, wiring</td><td class="num">1,450 – 2,300</td></tr>
+            <tr class="total"><td>Per gate node</td><td class="num">≈ 9,000 – 13,800</td></tr>
           </tbody>
         </table>
       </div>
       <div class="stack">
-        <p><strong>Pilot</strong> (Kotilingala model compartment: 11 nodes and a gateway, with our own cameras): about <strong>₹3.7–5.5 lakh</strong> all-in, including GST, installation, operations and validation.</p>
-        <p><strong>Full site</strong> (244 nodes and 10 zone gateways, as in our site model): about <strong>₹30–50 lakh</strong> all-in if wide-area density comes from the CCTV the state is installing, or <strong>₹46–72 lakh</strong> with our own camera on each of the 108 wide-area nodes. That is under 0.02% of the ₹4,026 crore of Pushkaralu works [16].</p>
+        <p><strong>Pilot</strong> (Kotilingala model compartment: 11 nodes and a gateway, with our own cameras): about <strong>₹3.7–5.6 lakh</strong> all-in, including GST, installation, operations and validation.</p>
+        <p><strong>Full site</strong> (244 nodes and 10 zone gateways, as in our site model): about <strong>₹31–51 lakh</strong> all-in if wide-area density comes from the CCTV the state is installing, or <strong>₹47–73 lakh</strong> with our own camera on each of the 108 wide-area nodes. That is under 0.02% of the ₹4,026 crore of Pushkaralu works [16].</p>
         <p><strong>Software</strong> is open-source and runs on one server or VM at the ICCC.</p>
         <p class="small">Indicative only: unit prices are public retail listings (November 2026); the separate budget plan gives every line, its source and its assumption. Full-site spending follows a go / no-go review of the pilot. Nodes are reused after the event.</p>
       </div>
@@ -483,7 +483,7 @@ a { color: var(--river); }
     <ol>
       <li>Kotilingala model-compartment layout, planned pedestrian routes and ghat capacities, to build the route map.</li>
       <li>Access to existing CCTV crowd-count feeds and the ICCC/RTGS integration interface.</li>
-      <li>Permission and police coordination for a live pilot at Maha Shivaratri (Feb–Mar 2027), including mounting points and power at gates and junctions.</li>
+      <li>Permission and police coordination for a live pilot at Maha Shivaratri (6 March 2027), including mounting points and power at gates and junctions.</li>
       <li>Police and volunteer time for drills on the three-colour protocol.</li>
       <li>A server or VM in the RMC or state data centre.</li>
       <li>Procurement support for 244 nodes and 10 zone gateways.</li>
