@@ -23,12 +23,12 @@ Decisions are made on the ESP32 nodes, so alerts keep working when the mobile ne
 ## Headline results (simulation)
 | Test | Today's practice | Janavahini |
 |---|---|---|
-| Ghat surge, JuPedSim, 5 seeds: runs kept below 4 persons/m² | 0 of 5 (peak 6.0) | 5 of 5 (peak 3.3), 30% radio loss, no network |
+| Ghat surge, JuPedSim, 5 seeds: runs kept below 4 persons/m² | 0 of 5 (peak 6.0) | 5 of 5 (peak 3.3 on average, worst 3.46), 30% radio loss, no network |
 | Warning reaches the road police | never | 172 s before the danger point |
 | Whole site (68 compartments, 20 junctions, 10 Nagaras), 20 surge draws | 6 of 20 safe | 20 of 20 safe |
-| Realistic sensing, whole site, 100 surge + 100 blocked-exit draws (E12d) | counters alone (in − out): 5 of 20 surges safe | 100 of 100 safe in both (95% lower bound ≈ 96%) |
+| Realistic sensing, whole site, 100 surge + 100 blocked-exit draws (E12d) | counters alone (in − out), 20 draws in E12: 5 of 20 surges safe | 100 of 100 safe in both (95% lower bound ≈ 96%) |
 | Sensor requirement (E12b) | – | a density reading every ≤ 2 min with ≤ 20% error |
-| Realistic sensing in the JuPedSim compartment, 5 surge seeds (E16) | counters alone: safe in the surge, 0 of 5 in the blocked exit | 5 of 5 safe (peak 3.37) |
+| Realistic sensing in the JuPedSim compartment, 5 seeds per scenario (E16) | counters alone: 5 of 5 in the surge, 0 of 5 in the blocked exit | surge: 5 of 5 safe (peak 3.37); blocked exit: 3 of 5, the other 2 touch 4.0 for at most 1 s (same as with perfect sensing) |
 | Police act late / crowd partly complies, 20 surge draws per cell (E14) | – | full compliance: safe even at 3 min delay; 70% compliance: safe if acting within 60 s |
 | Firmware vs Python model, 244 virtual boards | – | 100% identical decisions |
 
